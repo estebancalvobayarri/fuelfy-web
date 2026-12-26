@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo de repostaje para flotas</title>
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main class="entrar" id="pantalla-entrar" hidden>
+  <form class="caja" id="f-entrar">
+    <h1 class="marca"></h1>
+    <div><label class="lbl" for="email">Email</label><input type="email" id="email" autocomplete="username" required></div>
+    <div><label class="lbl" for="pass">Contraseña</label><input type="password" id="pass" autocomplete="current-password" required></div>
+    <div class="msg" id="msg-entrar" hidden></div>
+    <button class="btn" type="submit" id="b-entrar">Entrar</button>
+    <button class="enlace" type="button" id="b-olvido">He olvidado mi contraseña</button>
+  </form>
+  <form class="caja" id="f-nueva" hidden>
+    <h2>Nueva contraseña</h2>
+    <p>Escribe la contraseña que quieres usar a partir de ahora (mínimo 8 caracteres).</p>
+    <div><label class="lbl" for="pass-nueva">Contraseña nueva</label><input type="password" id="pass-nueva" autocomplete="new-password" minlength="8" required></div>
+    <div class="msg" id="msg-nueva" hidden></div>
+    <button class="btn" type="submit">Guardar contraseña</button>
+  </form>
+</main>
+
+<div class="aceptar" id="guardadas" hidden>
+  <div class="caja guardadas-caja" role="dialog" aria-modal="true" aria-labelledby="guardadas-t">
+    <div class="guardadas-cab"><h2 id="guardadas-t">Rutas guardadas</h2><button type="button" class="sel-x" id="guardadas-x" aria-label="Cerrar">×</button></div>
+    <p class="small">«Enviar ahora» abre WhatsApp con el mensaje tal como se guardó. «Abrir en el mapa» recalcula la ruta con los precios actuales.</p>
+    <div class="msg" id="msg-guardadas" hidden></div>
+    <div id="guardadas-lista" class="guardadas-lista"></div>
+  </div>
+</div>
+
+<div class="aceptar" id="sel-est" hidden>
+  <div class="caja sel-caja" role="dialog" aria-modal="true" aria-labelledby="sel-t">
+    <div class="guardadas-cab"><h2 id="sel-t">Estaciones que usáis</h2><button type="button" class="sel-x" id="sel-x" aria-label="Cerrar">×</button></div>
+    <p class="small">Solo las marcadas aparecen en las listas, en el mapa y en las rutas. <b id="sel-n"></b></p>
+    <input type="search" id="sel-buscar" placeholder="Buscar estación, población o tarjeta" aria-label="Buscar estación" autocomplete="off">
+    <label class="sel-todas"><input type="checkbox" id="sel-todas"> <span id="sel-todas-t">Seleccionar todas</span></label>
+    <div class="sel-lista" id="sel-lista"></div>
+    <p class="sel-pie"><span id="sel-estado" class="sel-estado"></span><span id="sel-nota">Las estaciones nuevas aparecen marcadas.</span></p>
+  </div>
+</div>
+
+<form class="demo" id="f-cliente"><p><b>Demo.</b> Rutas reales entre cinco ciudades. Estaciones, precios, desvíos y ahorros de ejemplo.</p>
+  <label for="cli-nombre">Tu empresa <input type="text" id="cli-nombre" maxlength="32" placeholder="Escribe el nombre" autocomplete="off"></label>
+  <label for="cli-color">Color <input type="color" id="cli-color"></label></form>
+<div class="app" id="pantalla-app" data-vista="ruta" hidden>
+  <header class="barra">
+    <h1 class="marca"></h1>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab" role="tab" id="t-ruta" aria-selected="true" aria-controls="vista-ruta">Ruta</button>
+      <button class="tab" role="tab" id="t-flota" aria-selected="false" aria-controls="vista-flota">Flota</button>
+      <button class="tab" role="tab" id="t-ahorro" aria-selected="false" aria-controls="vista-ahorro">Ahorro</button>
+    </nav>
+    <div class="quien"><p><b id="fecha">Cargando precios…</b><span id="empresa"></span> <span id="usuario"></span></p><button class="mini" id="b-salir" type="button" hidden>Salir</button></div>
+  </header>
+
+  <main id="vista-ruta" role="tabpanel" aria-labelledby="t-ruta">
+    <section class="panel datos" aria-label="Datos de la ruta">
+      <form id="ruta" autocomplete="off">
+        <div class="place"><label class="lbl" for="origen">Origen</label>
+          <input type="text" id="origen" placeholder="Valencia, Madrid, Barcelona…"><ul class="sugg" id="sugg-origen" role="listbox" hidden></ul></div>
+        <div class="place"><label class="lbl" for="destino">Destino</label>
+          <button class="mini" id="swap" type="button" title="Intercambiar origen y destino" aria-label="Intercambiar origen y destino">⇅</button>
+          <input type="text" id="destino" placeholder="Valencia, Madrid, Barcelona…"><ul class="sugg" id="sugg-destino" role="listbox" hidden></ul></div>
+        <fieldset class="dias" id="caja-dia" hidden><legend class="lbl">¿Cuándo va a repostar?</legend>
+          <label><input type="radio" name="dia" value="hoy" checked>Hoy</label><label><input type="radio" name="dia" value="manana">Mañana</label></fieldset>
+        <div><label class="lbl" for="camion">Camión</label><select id="camion"></select></div>
+        <div><label class="lbl" for="nivel">Combustible que le queda</label>
+          <div class="lvl"><input type="range" id="nivel" min="0" max="100" step="5" value="40"><output id="nivel-o" for="nivel">40 %</output></div>
+          <p class="small" id="lleva"></p></div>
+        <div id="caja-litros" hidden><label class="lbl" for="litros">Litros a repostar</label>
+          <div class="litros-fila"><span class="num"><input type="number" id="litros" min="1" step="10" inputmode="numeric"> l</span>
+            <button class="mini" type="button" id="litros-lleno" hidden>Llenar depósito</button></div>
+          <p class="small" id="litros-nota"></p></div>
+        <div><label class="lbl" for="radio-n">Buscar estaciones a menos de</label>
+          <div class="lvl"><input type="range" id="radio" min="1" max="30" step="1" value="8" aria-label="Distancia máxima a la ruta">
+            <span class="num"><input type="number" id="radio-n" min="1" max="30" step="1" value="8" inputmode="numeric"> km</span></div></div>
+      </form>
+      <button class="btn ghost" type="button" id="b-limpiar">Nueva ruta</button>
+      <div class="pie-datos"><span class="small">Rutas sin enviar: <b id="guardadas-n">0</b></span>
+        <button class="mini" type="button" id="b-guardadas" aria-haspopup="dialog" aria-controls="guardadas">Ver guardadas</button></div>
+    </section>
+
+    <section class="panel envio" id="envio" hidden aria-live="polite" aria-label="Parada elegida">
+      <div class="totem"><b id="h-precio"></b>€/l sin IVA</div>
+      <div><p id="h-tipo"></p><h2 id="h-nombre"></h2><p id="envio-txt"></p>
+        <p class="h-aviso" id="h-aviso" hidden></p><p class="ahorro-txt" id="envio-ahorro"></p></div>
+      <div class="acciones">
+        <a class="btn" id="b-wa" href="#" target="_blank" rel="noopener"><svg class="ico-wa" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.6 20.4l1.2-4.1a8.4 8.4 0 1 1 3.3 3.2z"/><path fill="currentColor" d="M9.2 7.5c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.1.4 0 .5.8 1.3 1.8 2.2 3.1 2.8.2.1.4.1.5-.1l.7-.8c.2-.2.4-.2.6-.1l1.9.9c.2.1.4.2.4.4 0 .5-.2 1.4-.9 1.8-.6.4-1.5.6-3-.1-1.7-.7-3.3-2.2-4.3-3.8-.9-1.4-1.1-2.6-.9-3.4.1-.6.4-1.1.8-1.4z"/></svg>Enviar por WhatsApp</a>
+        <button class="btn ghost" type="button" id="b-copiar">Copiar mensaje</button>
+        <button class="btn ghost" type="button" id="b-guardar-ruta">Guardar sin enviar</button>
+      </div>
+      <div class="msg" id="msg-envio" hidden></div>
+    </section>
+
+    <section class="panel stops" id="stops-sec" aria-labelledby="stops-t">
+      <div class="stops-h"><h2 id="stops-t">Precios</h2><span class="small" id="stops-n"></span>
+        <button type="button" class="mini" id="b-sel" aria-haspopup="dialog" aria-expanded="false" aria-controls="sel-est">Estaciones: <span id="sel-cuenta"></span></button></div>
+      <div class="cab-lista" id="stops-cab" aria-hidden="true" hidden><span>€/l</span><span>Estación</span><span>Desvío</span><span>Otro día</span><span>Coste extra</span></div>
+      <div id="stops" role="radiogroup" aria-labelledby="stops-t"><p class="empty">Cargando precios…</p></div>
+    </section>
+
+    <section class="panel resumen" id="resumen" hidden aria-live="polite" aria-label="Resumen de la ruta">
+      <div class="summary"><div class="kpi"><b id="k-km">–</b><span>km</span></div><div class="kpi"><b id="k-t">–</b><span>de viaje</span></div><div class="kpi"><b id="k-l">–</b><span>litros</span></div></div>
+      <p class="verdict" id="verdict"></p>
+      <p class="small">Datos aproximados, con las pausas de conducción.</p>
+    </section>
+
+    <section class="panel resumen" id="medias" hidden aria-labelledby="medias-t"><h2 id="medias-t">Precio medio por tarjeta</h2><ul class="medias" id="medias-l"></ul></section>
+
+    <section class="panel mapa" aria-label="Mapa"><div class="legend"><span><span id="leyenda-min"></span><span class="ramp"></span><span id="leyenda-max"></span></span><span id="leyenda-f"></span></div><div id="map"></div></section>
+  </main>
+
+  <main class="hoja" id="vista-flota" role="tabpanel" aria-labelledby="t-flota" hidden>
+    <div class="dos">
+      <section class="panel">
+        <div class="titulo"><div><h2>Camiones</h2><span class="small" id="flota-n"></span></div><button class="btn" type="button" id="b-nuevo">Añadir camión</button></div>
+        <p class="small" id="flota-aviso" hidden style="padding: 0 18px 14px">Tu usuario es de conductor: puedes ver la flota, pero no cambiarla.</p>
+        <form class="block form-cam" id="f-cam" hidden>
+        <input type="hidden" id="cam-id">
+        <div class="full"><label class="lbl" for="cam-mat">Matrícula</label><input type="text" id="cam-mat" maxlength="20" required placeholder="1234 ABC"></div>
+        <div><label class="lbl" for="cam-cap">Depósito (litros)</label><input type="number" id="cam-cap" min="50" max="3000" step="10" required placeholder="1000"></div>
+        <div><label class="lbl" for="cam-con">Consumo (l/100 km)</label><input type="number" id="cam-con" min="10" max="80" step="0.5" value="35" required></div>
+        <div class="full"><label class="lbl" for="cam-desc">Descripción (opcional)</label><input type="text" id="cam-desc" maxlength="80" placeholder="Tractora Volvo FH, doble depósito"></div>
+        <label class="check full"><input type="checkbox" id="cam-activo" checked> En servicio</label>
+        <div class="msg full" id="msg-cam" hidden></div>
+        <div class="row2 full"><button class="btn" type="submit" id="b-guardar">Guardar</button><button class="btn ghost" type="button" id="b-cancelar">Cancelar</button></div>
+        </form>
+        <div id="flota"></div>
+      </section>
+      <section class="panel">
+        <div class="precios-rec block"><h2>Emails de precios</h2>
+          <p>Reenvía a esta dirección los emails de precios de tus tarjetas. Lo más cómodo es un reenvío automático.</p>
+          <div class="reenvio"><code id="reenvio-dir">…</code><button class="mini" type="button" id="b-copiar-reenvio">Copiar</button></div>
+          <div class="remitentes"><span class="lbl">Direcciones desde las que reenvías</span>
+            <p class="small">Los emails que lleguen desde otras direcciones no se cargan.</p>
+            <ul class="rem-lista" id="rem-lista"><li class="small">Cargando…</li></ul>
+            <form class="rem-form" id="f-rem"><input type="email" id="rem-email" required placeholder="trafico@tuempresa.es" aria-label="Dirección desde la que reenvías"><button class="mini" type="submit" id="b-rem">Añadir</button></form>
+            <div class="msg" id="msg-rem" hidden></div></div></div>
+        <button class="sec-t" type="button" id="correos-toggle" aria-expanded="false" aria-controls="correos"><span class="chev" aria-hidden="true"></span><h2>Últimos emails recibidos</h2><span class="small" id="correos-n"></span></button>
+        <div id="correos" hidden><p class="empty">Cargando…</p></div>
+      </section>
+    </div>
+  </main>
+
+  <main class="hoja" id="vista-ahorro" role="tabpanel" aria-labelledby="t-ahorro" hidden>
+  <section id="dash" hidden aria-label="Cuadro de mando de ahorro">
+    <header class="d-head">
+      <div><h2 id="d-titulo">Ahorro estimado</h2><p class="small" id="d-periodo"></p></div>
+      <div><label class="lbl" for="periodo">Periodo</label>
+        <select id="periodo">
+          <option value="mes">Este mes</option>
+          <option value="mes-ant">Mes anterior</option>
+          <option value="3m">Últimos 3 meses</option>
+          <option value="6m">Últimos 6 meses</option>
+          <option value="anio">Este año</option>
+          <option value="todo">Todo</option>
+        </select></div>
+    </header>
+
+    <div class="d-vacio" id="d-vacio" hidden>
+      <h3>Todavía no hay rutas en este periodo</h3>
+      <p>Cada vez que un gestor envía una ruta por WhatsApp desde la pestaña Ruta, se guarda aquí con la parada elegida y el ahorro frente a la media de las otras paradas de esa ruta. Prueba con otro periodo o envía la primera ruta.</p>
+    </div>
+
+    <div id="d-contenido" hidden>
+      <div class="tiles">
+        <div class="tile hero"><span>Ahorro estimado</span><b id="k-ahorro">–</b></div>
+        <div class="tile"><span>Rutas planificadas</span><b id="k-rutas">–</b></div>
+        <div class="tile"><span>Km recorridos</span><b id="k-kms">–</b></div>
+        <div class="tile"><span>Litros planificados</span><b id="k-litros">–</b></div>
+        <div class="tile"><span>Ahorro medio por ruta</span><b id="k-medio">–</b></div>
+        <div class="tile"><span>Ahorro por litro</span><b><span id="k-cts">–</span> <small>cts</small></b></div>
+      </div>
+
+      <div class="cards">
+        <article class="card"><h3>Ahorro por mes</h3><div class="g" style="height:220px"><canvas id="g-ahorro-mes" aria-label="Ahorro estimado por mes"></canvas></div></article>
+        <article class="card"><h3>Rutas por mes</h3><div class="g" style="height:220px"><canvas id="g-rutas-mes" aria-label="Rutas enviadas por mes"></canvas></div></article>
+        <article class="card"><h3>Ahorro por camión</h3><div class="g" id="g-camion-caja"><canvas id="g-camion" aria-label="Ahorro por camión"></canvas></div></article>
+        <article class="card"><h3>Litros por tarjeta</h3><div class="g" id="g-tarjeta-caja"><canvas id="g-tarjeta" aria-label="Litros por tarjeta"></canvas></div>
+          <div class="ley" id="d-ley-tarjeta"></div></article>
+        <article class="card ancho"><h3>Desglose por camión</h3>
+          <div class="tabla"><table><thead><tr><th>Camión</th><th>Rutas</th><th>Km*</th><th>Litros*</th><th>Ahorro</th><th>Ahorro por ruta</th></tr></thead><tbody id="t-camiones"></tbody></table></div>
+          <p class="small" style="margin: 10px 0 0; font-size: .75rem">*Valores planificados en la app: los km de origen a destino de cada ruta planificada y los litros que se iban a echar en la parada. Pueden haber diferencias con los datos reales.</p></article>
+        <article class="card ancho"><h3>Estaciones más elegidas</h3>
+          <div class="tabla"><table><thead><tr><th>Estación</th><th>Veces</th><th>Litros</th><th>Ahorro</th></tr></thead><tbody id="t-estaciones"></tbody></table></div></article>
+      </div>
+      <p class="small d-nota">El ahorro que se muestra es siempre una estimación: la diferencia entre el precio de la parada elegida y la media de las otras paradas de cada ruta (solo estaciones habilitadas), por los litros que se iban a echar. No comprueba lo que se repostó de verdad.</p>
+    </div>
+  </section>
+
+    <section class="panel"><div class="titulo"><h2>Rutas enviadas</h2><button class="mini" type="button" id="b-csv" hidden>Descargar CSV</button></div>
+      <div id="a-lista"><p class="empty">Cargando…</p></div></section>
+  </main>
+</div>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/chart.umd.js"></script>
+<script src="datos.js"></script>
+<script src="demo.js"></script>
+<script src="dash.js"></script>
+<script src="app.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>

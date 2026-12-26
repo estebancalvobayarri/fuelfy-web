@@ -1,0 +1,11 @@
+/* franja de la demo y mapa dibujado */
+:root { --t-azul: #2F6DB5; --t-verde: #2E8B57; --t-roja: #C0452F; }
+body { display: flex; flex-direction: column; }
+.app { flex: 1; min-height: 0; } .app[data-vista=ruta] { height: auto; }
+.demo { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; background: #17212B; color: #FFF; padding: 7px 20px; font-size: .95rem; }
+.demo p { margin-right: auto; } .demo label { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+.demo input[type=text] { width: 210px; padding: 6px 9px; } .demo input[type=color] { width: 44px; height: 36px; padding: 3px; cursor: pointer; }
+#map { background: #CFDDE4; }
+.ciudad { font: 600 12px var(--f); color: #3E4C59; white-space: nowrap; transform: translate(-50%, 9px); text-shadow: 0 0 3px #FFF, 0 0 3px #FFF, 0 0 3px #FFF; }
+@media (max-width: 1099px) { body { display: block; } }
+@media (max-width: 720px) { .demo { padding: 8px 14px; } .demo label:first-of-type { flex: 1; } .demo input[type=text] { width: 100%; } }
