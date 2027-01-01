@@ -219,6 +219,10 @@ h3 { font-size: 1.45rem; line-height: 1.15; letter-spacing: -.02em; }
 .control input[type=range] { width: 100%; accent-color: var(--ambar); height: 44px; margin: 0; }
 .control input[type=number] { width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(220,215,203,.4); background: rgba(246,244,239,.06); color: var(--papel); font: 800 1.1rem var(--f); text-align: right; font-variant-numeric: tabular-nums; }
 .campo small { display: block; margin-top: 8px; color: var(--niebla); font-size: .9rem; }
+.paso { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
+.por-camion { margin: 0 0 14px; padding: 18px 0; border-block: 2px dotted rgba(220,215,203,.35); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--niebla); }
+.por-camion b { font-size: 1.7rem; font-weight: 800; letter-spacing: -.03em; color: var(--ambar); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amortiza { margin: 34px 0 0; padding: 20px 26px; border-radius: 18px; background: var(--ambar-suave); font-size: 1.12rem; text-align: center; text-wrap: balance; }
 .resultado { border: 1px solid rgba(220,215,203,.3); border-radius: 22px; padding: clamp(24px, 3vw, 36px); position: sticky; top: 100px; }
 .resultado .eti { color: var(--niebla); }
 .resultado .grande { display: block; margin-top: 10px; font-weight: 800; font-size: clamp(3rem, 6vw, 4.6rem); line-height: 1; letter-spacing: -.04em; color: var(--ambar); font-variant-numeric: tabular-nums; }
@@ -536,26 +540,28 @@ h3 { font-size: 1.45rem; line-height: 1.15; letter-spacing: -.02em; }
       <div class="cabeza">
         <p class="eti">Calcula tu ahorro</p>
         <h2 id="t-ahorro">¿Cuánto te ahorra elegir bien la parada<span class="punto">?</span></h2>
-        <p>Pon los datos de tu flota. Es una estimación: el ahorro real depende de tus precios y tus rutas, y el informe de la app te lo irá diciendo mes a mes.</p>
+        <p>Calcula primero un camión y después mueve la barra hasta los que tienes. Es una estimación: el ahorro real depende de tus precios y tus rutas, y el informe de la app te lo irá diciendo mes a mes.</p>
       </div>
       <div class="calc">
         <form id="calc" onsubmit="return false">
-          <div class="campo"><label for="c-camiones">Camiones</label><div class="control"><input type="range" id="c-camiones-r" min="1" max="100" value="10" aria-label="Camiones"><input type="number" id="c-camiones" min="1" max="1000" value="10" inputmode="numeric"></div></div>
+          <h3 class="paso">1. Lo que ahorra un camión</h3>
           <div class="campo"><label for="c-repostajes">Repostajes por camión al mes</label><div class="control"><input type="range" id="c-repostajes-r" min="1" max="30" value="8" aria-label="Repostajes por camión al mes"><input type="number" id="c-repostajes" min="1" max="60" value="8" inputmode="numeric"></div></div>
           <div class="campo"><label for="c-litros">Litros por repostaje</label><div class="control"><input type="range" id="c-litros-r" min="100" max="1200" step="50" value="400" aria-label="Litros por repostaje"><input type="number" id="c-litros" min="50" max="2000" step="10" value="400" inputmode="numeric"></div></div>
           <div class="campo"><label for="c-cts">Céntimos por litro que ganas al elegir la parada</label><div class="control"><input type="range" id="c-cts-r" min="0.5" max="10" step="0.5" value="2" aria-label="Céntimos por litro"><input type="number" id="c-cts" min="0" max="30" step="0.5" value="2" inputmode="decimal"></div>
             <small>Diferencia frente a la media de las estaciones de tus rutas. Empieza con un valor prudente y súbelo si ves más diferencia en tus tarjetas.</small></div>
+          <p class="por-camion" aria-live="polite"><span>Cada camión te ahorra</span><b id="r-camion">–</b><span id="r-camion-anio">–</span></p>
+          <h3 class="paso">2. ¿Cuántos camiones tienes?</h3>
+          <div class="campo"><label for="c-camiones">Camiones en tu flota</label><div class="control"><input type="range" id="c-camiones-r" min="1" max="100" value="10" aria-label="Camiones en tu flota"><input type="number" id="c-camiones" min="1" max="1000" value="10" inputmode="numeric"></div></div>
         </form>
         <div class="resultado" aria-live="polite">
-          <span class="eti">Ahorro estimado al mes</span>
+          <span class="eti" id="r-titulo">Ahorro estimado al mes</span>
           <span class="grande" id="r-ahorro">–</span>
           <dl>
+            <dt>Ahorro por camión al mes</dt><dd id="r-unidad">–</dd>
             <dt>Litros repostados al mes</dt><dd id="r-litros">–</dd>
-            <dt>Instalación, un solo pago (sin IVA)</dt><dd id="r-cuota">–</dd>
-            <dt class="neto-fila">Se paga en</dt><dd class="neto-fila" id="r-neto">–</dd>
-            <dt>Ahorro estimado al año</dt><dd id="r-anio">–</dd>
+            <dt class="neto-fila">Ahorro de tu flota al año</dt><dd class="neto-fila" id="r-anio">–</dd>
           </dl>
-          <p class="nota">Ejemplo calculado con los datos que pones arriba. No es una promesa de ahorro ni incluye los gastos de alojamiento.</p>
+          <p class="nota">Calculado con los datos que pones. No es una promesa de ahorro ni descuenta la instalación, el mantenimiento o el alojamiento.</p>
         </div>
       </div>
     </div>
@@ -612,6 +618,7 @@ h3 { font-size: 1.45rem; line-height: 1.15; letter-spacing: -.02em; }
           <div class="pie-plan"><a class="boton vacio" href="#contacto">Pedir información</a></div>
         </article>
       </div>
+      <p class="amortiza" id="amortiza" hidden></p>
       <p class="ejemplo-precio">Precios sin IVA. Ejemplo: una flota de 35 camiones paga 3.400&nbsp;€ una sola vez. Si más adelante pasa de 40, amplía al tramo siguiente por 500&nbsp;€.</p>
       <div class="condiciones">
         <div class="aparece"><h3>Presupuesto cerrado</h3><p>Nos mandas un email de precios de cada tarjeta, comprobamos que se puede leer y te confirmamos el importe.</p></div>
@@ -735,11 +742,21 @@ function calcular() {
   const precio = instalacion(Math.max(1, Math.round(v.camiones)));
   const litros = v.camiones * v.repostajes * v.litros, ahorro = litros * v.cts / 100, meses = precio / ahorro;
   const pon = (id, t) => { document.getElementById(id).textContent = t; };
+  const unidad = v.repostajes * v.litros * v.cts / 100, n = Math.round(v.camiones), flota = n + (n === 1 ? ' camión' : ' camiones');
+  pon('r-camion', eur(unidad) + ' al mes');
+  pon('r-camion-anio', eur(unidad * 12) + ' al año');
+  pon('r-titulo', 'Ahorro estimado al mes con ' + flota);
   pon('r-ahorro', eur(ahorro));
+  pon('r-unidad', eur(unidad));
   pon('r-litros', Math.round(litros).toLocaleString('es-ES', { useGrouping: 'always' }) + ' l');
-  pon('r-cuota', precio ? eur(precio) : 'A medida');
-  pon('r-neto', !ahorro || !precio ? '–' : meses < 1 ? 'menos de 1 mes' : meses.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + (meses < 1.05 ? ' mes' : ' meses'));
   pon('r-anio', eur(ahorro * 12));
+  // En la sección de precio: en cuánto se paga la instalación con lo que se ha calculado antes
+  const a = document.getElementById('amortiza');
+  a.hidden = !precio || !ahorro;
+  if (!a.hidden) {
+    const tiempo = meses < 1 ? 'menos de un mes' : meses.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + (meses < 1.05 ? ' mes' : ' meses');
+    a.innerHTML = `Con los datos de la calculadora, ${flota} ahorran ${eur(ahorro)} al mes: la instalación, de ${eur(precio)} + IVA, se paga en <b>${tiempo}</b>.`;
+  }
 }
 for (const k of campos) {
   const r = document.getElementById('c-' + k + '-r'), n = document.getElementById('c-' + k);
