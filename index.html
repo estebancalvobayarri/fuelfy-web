@@ -545,7 +545,7 @@ h3 { font-size: 1.45rem; line-height: 1.15; letter-spacing: -.02em; }
       <div class="calc">
         <form id="calc" onsubmit="return false">
           <h3 class="paso">1. Lo que ahorra un camión</h3>
-          <div class="campo"><label for="c-repostajes">Repostajes por camión al mes</label><div class="control"><input type="range" id="c-repostajes-r" min="1" max="30" value="8" aria-label="Repostajes por camión al mes"><input type="number" id="c-repostajes" min="1" max="60" value="8" inputmode="numeric"></div></div>
+          <div class="campo"><label for="c-repostajes">Repostajes por camión al mes</label><div class="control"><input type="range" id="c-repostajes-r" min="1" max="8" value="8" aria-label="Repostajes por camión al mes"><input type="number" id="c-repostajes" min="1" max="8" value="8" inputmode="numeric"></div></div>
           <div class="campo"><label for="c-litros">Litros por repostaje</label><div class="control"><input type="range" id="c-litros-r" min="100" max="1200" step="50" value="400" aria-label="Litros por repostaje"><input type="number" id="c-litros" min="50" max="2000" step="10" value="400" inputmode="numeric"></div></div>
           <div class="campo"><label for="c-cts">Céntimos por litro que ganas al elegir la parada</label><div class="control"><input type="range" id="c-cts-r" min="0.5" max="10" step="0.5" value="2" aria-label="Céntimos por litro"><input type="number" id="c-cts" min="0" max="30" step="0.5" value="2" inputmode="decimal"></div>
             <small>Diferencia frente a la media de las estaciones de tus rutas. Empieza con un valor prudente y súbelo si ves más diferencia en tus tarjetas.</small></div>
@@ -761,7 +761,7 @@ function calcular() {
 for (const k of campos) {
   const r = document.getElementById('c-' + k + '-r'), n = document.getElementById('c-' + k);
   r.addEventListener('input', () => { n.value = r.value; calcular(); });
-  n.addEventListener('input', () => { if (n.value !== '') r.value = n.value; calcular(); });
+  n.addEventListener('input', () => { if (+n.value > +n.max) n.value = n.max; if (n.value !== '') r.value = n.value; calcular(); });
 }
 calcular();
 
